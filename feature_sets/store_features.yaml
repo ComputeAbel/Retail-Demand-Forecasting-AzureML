@@ -1,0 +1,42 @@
+$schema: http://azureml/sdk-2-0/FeatureSetSpec.json
+
+name: store_features
+version: "1"
+description: Store-level features including location flags, popularity, and combined identifiers.
+
+entities:
+  - azureml:store_entity:1
+
+specification:
+  path: ../feature_sets/store_features.yaml
+
+  source:
+    type: mltable
+    path: azureml:sales-data-table@latest
+    timestamp_column:
+      name: SalesTimestamp
+    
+  feature_transformation_code:
+    path: ../transformation_code
+    transformer_class: store_features.StoreFeatureTransformer
+  
+  features:
+    - name: IsDowntown
+      type: integer
+    - name: IsMall
+      type: integer
+    - name: StorePopularity
+      type: integer
+    - name: StoreLevel4Combo
+      type: string
+  index_columns:
+    - name: Store
+      type: string
+    - name: SalesTimestamp
+      type: datetime
+    - name: Level4
+      type: string
+    - name: StoreType
+      type: string
+    - name: StoreLocation
+      type: string

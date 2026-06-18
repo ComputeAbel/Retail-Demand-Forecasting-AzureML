@@ -1,0 +1,79 @@
+$schema: https://azuremlschemas.azureedge.net/latest/pipelineJob.schema.json
+type: pipeline
+
+display_name: Feature Transformation Pipeline
+description: Modular feature engineering pipeline.
+experiment_name: feature-engineering-experiment
+
+tags:
+  creator: ahg28
+  project: final_project
+
+settings:
+  default_compute: azureml:hi-ci02-ahg
+  continue_on_step_failure: false
+
+inputs:
+  merged_dataset:
+    type: mltable
+    path: azureml:merged-dataset@latest
+
+outputs:
+  product_features_output:
+    type: mltable
+    mode: upload
+  store_features_output:
+    type: mltable
+    mode: upload
+  timestamp_features_output:
+    type: mltable
+    mode: upload
+  merged_features_output:
+    type: mltable
+    mode: upload
+    name: merged-features-dataset
+  #final_selected_features_output:
+  #  type: mltable
+
+jobs:
+  transform_product:
+    type: command
+    component: azureml:transform_product@latest
+    inputs:
+      merged_data: ${{parent.inputs.merged_dataset}}
+    outputs:
+      transformed_data: ${{parent.outputs.product_features_output}}
+
+  transform_store:
+    type: command
+    component: azureml:transform_store@latest
+    inputs:
+      merged_data: ${{parent.inputs.merged_dataset}}
+    outputs:
+      transformed_data: ${{parent.outputs.store_features_output}}
+
+  transform_timestamp:
+    type: command
+    component: azureml:transform_timestamp@latest
+    inputs:
+      merged_data: ${{parent.inputs.merged_dataset}}
+    outputs:
+      transformed_data: ${{parent.outputs.timestamp_features_output}}
+
+  merge_features:
+    type: command
+    component: azureml:merge_features@latest
+    inputs:
+      product_features: ${{parent.jobs.transform_product.outputs.transformed_data}}
+      store_features: ${{parent.jobs.transform_store.outputs.transformed_data}}
+      timestamp_features: ${{parent.jobs.transform_timestamp.outputs.transformed_data}}
+    outputs:
+      merged_features: ${{parent.outputs.merged_features_output}}
+
+  #select_features_for_modeling:
+  #  type: command
+  #  component: azureml:select_features@latest
+  #  inputs:
+  #    merged_features: ${{parent.jobs.merge_features.outputs.merged_features}}
+  #  outputs:
+  #    selected_features: ${{parent.outputs.final_selected_features_output}}

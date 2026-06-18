@@ -1,0 +1,51 @@
+$schema: http://azureml/sdk-2-0/FeatureSetSpec.json
+
+name: product-features
+version: "1"
+description: Product-level features including popularity, age, quantity bins, color popularity, and level combos.
+
+entities:
+  - azureml:product_entity:1
+
+specification:
+  path: ../feature_sets/product_features.yaml
+
+  source:
+    type: mltable
+    path: azureml:sales-data-table@latest
+    timestamp_column:
+      name: SalesTimestamp
+
+  feature_transformation_code:
+    path: ../transformation_code
+    transformer_class: product_features.ProductFeatureTransformer
+
+  features:
+    - name: ProductPopularity
+      type: integer
+    - name: ProductPopularityGroup
+      type: string
+    - name: ProductAgeGroup
+      type: string
+    - name: ProductAgeDays
+      type: integer
+    - name: Level1_Level4Combo
+      type: string
+    - name: QuantityGroup
+      type: string
+    - name: ColorPopularityGroup
+      type: string
+
+  index_columns:
+    - name: ProductId
+      type: string
+    - name: SalesTimestamp
+      type: datetime
+    - name: Quantity
+      type: integer
+    - name: Level1
+      type: string
+    - name: Level4
+      type: string
+    - name: ProductColorId
+      type: string

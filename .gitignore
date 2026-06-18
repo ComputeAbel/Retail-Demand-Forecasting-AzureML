@@ -1,0 +1,91 @@
+# Local Azure ML workspace state and credentials
+.azureml/
+**/.azureml/
+config.json
+**/config.json
+
+# Azure ML temporary files and downloaded run artifacts
+*.amltmp
+*.amltemp
+azureml-logs/
+logs/
+artifacts/
+**/artifacts/
+outputs/
+**/outputs/
+named-outputs/
+**/named-outputs/
+runs/
+mlruns/
+*.log
+*.out
+*.err
+
+# Data payloads and generated datasets
+*.parquet
+*.snappy.parquet
+*.csv
+*.tsv
+*.jsonl
+*.xlsx
+*.crc
+_SUCCESS
+data/processed/
+data/test/named-outputs/
+data/test/artifacts/
+data/raw/storage/
+notebooks/data/
+notebooks/named-outputs/
+notebooks/artifacts/
+
+# Keep lightweight Azure ML table definitions as examples
+!data/raw/**/MLTable
+
+# Model and binary artifacts
+*.pkl
+*.pickle
+*.joblib
+*.onnx
+*.pt
+*.pth
+*.h5
+*.model
+
+# Archives and compressed exports
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.gz
+
+# Python and test caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Notebook checkpoints and local notebook cache
+.ipynb_checkpoints/
+**/.ipynb_checkpoints/
+notebooks/.ipynb_aml_checkpoints/
+**/.ipynb_aml_checkpoints/
+notebooks/.pytest_cache/
+
+# Local environments and editor state
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+env/
+.conda/
+.vscode/
+.idea/
+
+# Operating-system metadata
+.DS_Store
+Thumbs.db

@@ -1,0 +1,46 @@
+$schema: https://azuremlschemas.azureedge.net/latest/commandComponent.schema.json
+type: command
+
+name: merge_datasets
+display_name: Merge Datasets
+experiment_name: merge_datasets_experiment
+description: Merge preprocessed sales, weather, and calendar data into a unified dataset.
+
+inputs:
+  sales_data:
+    type: uri_folder
+    description: Path to the processed sales MLTable
+    
+  weather_data:
+    type: uri_folder
+    description: Path to the processed weather MLTable
+
+  calendar_data:
+    type: uri_folder
+    description: Path to the processed calendar MLTable
+
+outputs:
+  merged_data:
+    type: mltable
+    description: Output MLTable with merged data
+
+environment: azureml:merge-env@latest
+code: ../../scripts
+command: >
+  python -m merge.merge_datasets
+  --sales_data ${{inputs.sales_data}}
+  --weather_data ${{inputs.weather_data}}
+  --calendar_data ${{inputs.calendar_data}}
+  --merged_data ${{outputs.merged_data}}
+
+limits:
+  timeout: 3600
+
+resources:
+  instance_count: 1
+  shm_size: 2g
+
+tags:
+  stage: preprocessing
+  owner: data-team
+  purpose: merge_sales_weather_calendar

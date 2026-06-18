@@ -1,0 +1,17 @@
+$schema: https://azuremlschemas.azureedge.net/latest/commandComponent.schema.json
+name: visualize_evaluation
+display_name: Visualize Model Evaluation Report
+type: command
+inputs:
+  evaluation_report:
+    type: uri_file
+outputs:
+  evaluation_visual:
+    type: uri_file
+    description: HTML report with visualized metrics
+environment: azureml:demand-forecast-env:1
+code: ../scripts/visualize
+command: >-
+  python visualize_evaluation.py
+  --evaluation_report ${{inputs.evaluation_report}}
+  --evaluation_visual ${{outputs.evaluation_visual}}

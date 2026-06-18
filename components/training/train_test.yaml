@@ -1,0 +1,48 @@
+$schema: https://azuremlschemas.azureedge.net/latest/sweepJob.schema.json
+type: sweep
+
+display_name: rf-parameter-sweep
+experiment_name: rf-parameter-sweep-test
+description: Run a hyperparameter sweep job for RandomForest
+compute: azureml:cpu-cluster
+
+inputs:
+  train_data:
+    type: mltable
+    path: azureml:sales-test-data@latest
+
+sampling_algorithm:
+  type: random
+  seed: 123
+
+search_space:
+  n_estimators:
+    type: choice
+    values: [250, 500, 750]
+  max_depth:
+    type: choice
+    values: [5, 10, 20]
+  max_features:
+    type: choice
+    values: ["sqrt", "0.5", "0.7"]
+objective:
+  goal: minimize
+  primary_metric: normalized_root_mean_squared_error
+early_termination: 
+  type:
+    median_stopping
+
+trial:
+  code: ../../scripts/training
+  command: >-
+    python train_test.py
+    --data ${{inputs.train_data}}
+    --n_estimators ${{search_space.n_estimators}}
+    --max_depth ${{search_space.max_depth}}
+    --max_features ${{search_space.max_features}}
+  environment: azureml:demand-forecasting-env@latest
+
+limits:
+  max_total_trials: 20
+  max_concurrent_trials: 4
+  timeout: 7200

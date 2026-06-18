@@ -1,0 +1,17 @@
+name: feature-eng-env
+channels:
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.10
+  - pip
+  - openjdk=11
+  - pyspark>=3.4.0
+  - pip:
+      - azure-ai-ml>=1.13.0
+      - pandas
+      - numpy
+      - featuretools
+      - scikit-learn
+      - mltable
+

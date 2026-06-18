@@ -1,0 +1,30 @@
+$schema: https://azuremlschemas.azureedge.net/latest/commandComponent.schema.json
+type: command
+
+name: preprocess_data
+display_name: Preprocess Data (CSV --> Parquet)
+version: 2
+
+inputs:
+  raw_data:
+    type: mltable
+    description: Raw MLTable (CSV format)
+  ignore_columns:
+    type: string
+    description: Comma-separated list of columns to drop (optional)
+    optional: true
+
+outputs:
+  processed_data:
+    type: mltable
+    description: Processed MLTable (Parquet format)
+
+environment: azureml:aml-merge-env@latest
+code: ../scripts
+command: >-
+  python preprocess_data.py
+  --raw_data ${{inputs.raw_data}}
+  --processed_data ${{outputs.processed_data}}
+  $[[--ignore_columns ${{inputs.ignore_columns}}]]
+
+

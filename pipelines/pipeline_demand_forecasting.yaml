@@ -1,0 +1,115 @@
+$schema: https://azuremlschemas.azureedge.net/latest/pipelineJob.schema.json
+type: pipeline
+
+description: Forecasting pipeline with 3 models and random hyperparameter sweeps
+experiment_name: demand-forecasting-experiment
+display_name: demand-forecasting-pipeline
+
+tags:
+  project: final_project
+  purpose: hyperparameter-tuning
+
+settings:
+  default_compute: azureml:cpu-cluster
+  continue_on_step_failure: false
+
+inputs:
+  raw_data:
+    type: mltable
+    path: ../notebooks/data/merged-full-dataset
+
+jobs:
+  preprocess_data:
+    type: command
+    component: azureml:preprocess_data@latest
+    inputs:
+      raw_data: ${{parent.inputs.raw_data}}
+    outputs:
+      train_output: ${{parent.outputs.train_data}}
+      val_output: ${{parent.outputs.val_data}}
+      test_output: ${{parent.outputs.test_data}}
+
+  rf_hyperparam_tuning:
+    type: sweep
+    trial: file:../components/training/train_rf.yaml
+    compute: azureml:cpu-cluster
+    inputs:
+      train_data: ${{parent.jobs.preprocess_data.outputs.train_output}}
+      val_data: ${{parent.jobs.preprocess_data.outputs.val_output}}
+    search_space:
+      n_estimators:
+        type: choice
+        values: ["100", "200", "500", "1000"]
+      max_depth:
+        type: choice
+        values: ["5", "10", "20", "None"]
+      max_features:
+        type: choice
+        values: ["auto", "sqrt", "log2"]
+    sampling_algorithm: random
+    objective:
+      goal: minimize
+      primary_metric: normalized_root_mean_squared_error
+    limits:
+      max_total_trials: 50
+      max_concurrent_trials: 4
+
+  xgb_hyperparam_tuning:
+    type: sweep
+    trial: file:../components/training/train_xgb.yaml
+    compute: azureml:cpu-cluster
+    inputs:
+      train_data: ${{parent.jobs.preprocess_data.outputs.train_output}}
+      val_data: ${{parent.jobs.preprocess_data.outputs.val_output}}
+    search_space:
+      learning_rate:
+        type: loguniform
+        min_value: 0.01
+        max_value: 0.2
+      max_depth:
+        type: choice
+        values: [3, 6, 9, 12]
+      n_estimators:
+        type: choice
+        values: [100, 200, 500]
+      subsample:
+        type: uniform
+        min_value: 0.5
+        max_value: 1.0
+    sampling_algorithm: random
+    objective:
+      goal: minimize
+      primary_metric: normalized_root_mean_squared_error
+    limits:
+      max_total_trials: 50
+      max_concurrent_trials: 4
+
+  lgbm_hyperparam_tuning:
+    type: sweep
+    trial: file:../components/training/train_lgbm.yaml
+    compute: azureml:cpu-cluster
+    inputs:
+      train_data: ${{parent.jobs.preprocess_data.outputs.train_output}}
+      val_data: ${{parent.jobs.preprocess_data.outputs.val_output}}
+    search_space:
+      learning_rate:
+        type: loguniform
+        min_value: 0.01
+        max_value: 0.2
+      num_leaves:
+        type: choice
+        values: [31, 63, 127]
+      n_estimators:
+        type: choice
+        values: [100, 200, 500]
+      feature_fraction:
+        type: uniform
+        min_value: 0.5
+        max_value: 1.0
+    sampling_algorithm: random
+    objective:
+      goal: minimize
+      primary_metric: normalized_root_mean_squared_error
+    limits:
+      max_total_trials: 50
+      max_concurrent_trials: 4

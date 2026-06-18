@@ -1,0 +1,9 @@
+$schema: https://azuremlschemas.azureedge.net/latest/entity.schema.json
+
+name: product
+version: "1"
+description: Entity representing individual products sold.
+
+index_columns:
+  - name: ProductId
+    type: string

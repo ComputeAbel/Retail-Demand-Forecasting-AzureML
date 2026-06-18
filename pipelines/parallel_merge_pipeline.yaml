@@ -1,0 +1,79 @@
+$schema: https://azuremlschemas.azureedge.net/latest/pipelineJob.schema.json
+type: pipeline
+
+display_name: Preprocess Data Pipeline Parallel
+description: Pipeline that preprocesses sales parallel, weather, and calendar data tables.
+experiment_name: preprocessing-pipeline-experiment-parallel
+
+tags:
+  owner: ahg28
+  project: final_project
+  type: parallel-sales
+
+settings:
+  default_compute: azureml:hi-ci02-ahg
+  continue_on_step_failure: false
+
+inputs:
+  sales_data_table:
+    type: mltable
+    path: azureml:sales-data-table:2
+  weather_data_table:
+    type: mltable
+    path: azureml:weather-data-table@latest
+  calendar_data_table:
+    type: mltable
+    path: azureml:calendar-data-table@latest
+
+outputs:
+  sales_processed_output:
+    type: uri_folder
+    mode: upload
+    name: processed-sales-data
+  weather_processed_output:
+    type: uri_folder
+    mode: upload
+    name: processed-weather-data
+  calendar_processed_output:
+    type: uri_folder
+    mode: upload
+    name: processed-calendar-data
+  merged_data_output:
+    type: mltable
+    mode: upload
+    name: merged-dataset
+
+jobs:
+  preprocess_sales:
+    type: parallel
+    component: azureml:preprocess_sales_parallel@latest
+    inputs:
+      raw_data: ${{parent.inputs.sales_data_table}}
+    outputs:
+      processed_data: ${{parent.outputs.sales_processed_output}}
+
+  preprocess_weather:
+    type: command
+    component: azureml:preprocess_weather@latest
+    inputs:
+      raw_data: ${{parent.inputs.weather_data_table}}
+    outputs:
+      processed_data: ${{parent.outputs.weather_processed_output}}
+
+  preprocess_calendar:
+    type: command
+    component: azureml:preprocess_calendar@latest
+    inputs:
+      raw_data: ${{parent.inputs.calendar_data_table}}
+    outputs:
+      processed_data: ${{parent.outputs.calendar_processed_output}}
+
+  merge:
+    type: command
+    component: azureml:merge_datasets@latest
+    inputs:
+      sales_data: ${{parent.jobs.preprocess_sales.outputs.processed_data}}
+      weather_data: ${{parent.jobs.preprocess_weather.outputs.processed_data}}
+      calendar_data: ${{parent.jobs.preprocess_calendar.outputs.processed_data}}
+    outputs:
+      merged_data: ${{parent.outputs.merged_data_output}}

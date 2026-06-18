@@ -1,0 +1,9 @@
+$schema: https://azuremlschemas.azureedge.net/latest/entity.schema.json
+
+name: store
+version: "1"
+description: Entity representing physical or virtual stores.
+
+index_columns:
+  - name: Store
+    type: string

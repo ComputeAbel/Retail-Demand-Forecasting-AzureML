@@ -1,0 +1,9 @@
+$schema: https://azuremlschemas.azureedge.net/latest/entity.schema.json
+
+name: timestamp
+version: "1"
+description: Entity for sales timestamp information.
+
+index_columns:
+  - name: SalesTimestamp
+    type: datetime

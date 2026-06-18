@@ -1,0 +1,28 @@
+$schema: https://azuremlschemas.azureedge.net/latest/parallelComponent.schema.json
+type: parallel
+
+name: preprocess_sales_parallel
+display_name: Preprocess Sales Data in Parallel
+description: Parallel preprocessing of sales data
+
+inputs:
+  raw_data:
+    type: mltable
+    description: Raw sales data
+
+outputs:
+  processed_data:
+    type: uri_folder
+    description: Processed sales data
+    
+input_data: ${{inputs.raw_data}}
+resources:
+  instance_count: 1
+max_concurrency_per_instance: 4
+mini_batch_size: 50mb
+
+task:
+  type: run_function
+  code: ../../scripts/preprocessing
+  entry_script: preprocess_sales_parallel.py
+  environment: azureml:merge-env@latest

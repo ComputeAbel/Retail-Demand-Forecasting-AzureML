@@ -1,0 +1,24 @@
+$schema: https://azuremlschemas.azureedge.net/latest/commandComponent.schema.json
+type: command
+
+name: transform_product
+display_name: Product Feature Transformer
+description: Applies product-level feature engineering.
+
+inputs:
+  merged_data:
+    type: mltable
+    description: Input merged dataset table.
+
+outputs:
+  transformed_data:
+    type: mltable
+    description: Output table with product-level features.
+
+environment: azureml:feature-eng-env@latest
+code: ../../scripts
+command: >-
+  python -m transformation.transform_product
+  --input_data ${{inputs.merged_data}}
+  --output_path ${{outputs.transformed_data}}
+

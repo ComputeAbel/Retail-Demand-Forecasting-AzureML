@@ -1,0 +1,30 @@
+$schema: https://azuremlschemas.azureedge.net/latest/commandComponent.schema.json
+type: command
+
+name: evaluate_models
+display_name: Evaluate Tuned Models on Test Set
+
+inputs:
+  test_data:
+    type: mltable
+  rf_model:
+    type: mlflow_model
+  xgb_model:
+    type: mlflow_model
+  lgbm_model:
+    type: mlflow_model
+
+outputs:
+  evaluation_report:
+    type: uri_file
+    description: JSON file with model performance comparison
+
+environment: azureml:demand-forecast-env:1
+code: ../scripts/evaluation
+command: >-
+  python evaluate_models.py
+  --test_data ${{inputs.test_data}}
+  --rf_model ${{inputs.rf_model}}
+  --xgb_model ${{inputs.xgb_model}}
+  --lgbm_model ${{inputs.lgbm_model}}
+  --evaluation_report ${{outputs.evaluation_report}}

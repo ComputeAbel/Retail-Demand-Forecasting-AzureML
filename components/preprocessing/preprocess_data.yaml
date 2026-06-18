@@ -1,0 +1,24 @@
+$schema: https://azuremlschemas.azureedge.net/latest/commandComponent.schema.json
+name: preprocess_data
+type: command
+
+inputs:
+  raw_data:
+    type: mltable
+
+outputs:
+  train_output:
+    type: mltable
+  val_output:
+    type: mltable
+  test_output:
+    type: mltable
+  
+environment: azureml:demand-forecasting-env@latest
+code: ../../scripts/preprocessing
+command: >-
+  python preprocess.py
+  --input_data ${{inputs.raw_data}}
+  --train_output ${{outputs.train_output}}
+  --val_output ${{outputs.val_output}}
+  --test_output ${{outputs.test_output}}

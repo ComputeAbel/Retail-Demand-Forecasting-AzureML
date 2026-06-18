@@ -1,0 +1,40 @@
+$schema: https://azuremlschemas.azureedge.net/latest/commandComponent.schema.json
+name: train_lightgbm
+display_name: Train LightGBM Regressor
+
+inputs:
+  train_data:
+    type: mltable
+  val_data:
+    type: mltable
+  learning_rate:
+    type: number
+    default: 0.1
+  num_leaves:
+    type: integer
+    default: 31
+  n_estimators:
+    type: integer
+    default: 100
+  feature_fraction:
+    type: number
+    default: 1.0
+
+outputs:
+  model_output:
+    type: mlflow_model
+  metrics_output:
+    type: uri_file
+
+environment: azureml:demand-forecasting-env@latest
+code: ../../scripts/training
+command: >-
+  python train_lgbm.py
+  --train_data ${{inputs.train_data}}
+  --val_data ${{inputs.val_data}}
+  --learning_rate ${{inputs.learning_rate}}
+  --num_leaves ${{inputs.num_leaves}}
+  --n_estimators ${{inputs.n_estimators}}
+  --feature_fraction ${{inputs.feature_fraction}}
+  --model_output ${{outputs.model_output}}
+  --metrics_output ${{outputs.metrics_output}}

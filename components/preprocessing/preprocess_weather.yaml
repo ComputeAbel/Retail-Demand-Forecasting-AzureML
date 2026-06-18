@@ -1,0 +1,35 @@
+$schema: https://azuremlschemas.azureedge.net/latest/commandComponent.schema.json
+type: command
+
+name: preprocess_weather
+display_name: Preprocess Weather Data (CSV --> Parquet)
+experiment_name: preprocess_weather_experiment
+description: Cleans and preprocesses weather data into standardized Parquet MLTable format.
+
+inputs:
+  raw_data:
+    type: mltable
+    description: Raw weather data (CSV format)
+
+outputs:
+  processed_data:
+    type: uri_folder
+    description: Processed weather data (Parquet format)
+
+environment: azureml:merge-env@latest
+code: ../../scripts/preprocessing
+command: >-
+  python preprocess_weather.py
+  --raw_data ${{inputs.raw_data}}
+  --processed_data ${{outputs.processed_data}}
+
+limits:
+  timeout: 1200
+
+resources:
+  instance_count: 1
+  shm_size: 2g
+
+tags:
+  stage: preprocessing
+  purpose: preprocess_weather_data

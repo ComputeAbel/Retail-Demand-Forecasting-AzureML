@@ -1,0 +1,39 @@
+$schema: http://azureml/sdk-2-0/FeatureSetSpec.json
+
+name: timestamp_features
+version: "1"
+description: Timestamp-derived features such as hour, day of week, time of day, and weekend flags.
+
+entities:
+  - azureml:timestamp_entity:1
+
+specification:
+  path: ../feature_sets/timestamp_features.yaml
+
+  source:
+  type: mltable
+  path: azureml:sales-data-table@latest
+  timestamp_column:
+    name: SalesTimestamp
+
+feature_transformation_code:
+  path: ../transformation_code
+  transformer_class: timestamp_features.TimestampFeatureTransformer
+
+features:
+  - name: Hour
+    type: integer
+  - name: DayOfWeek
+    type: string
+  - name: IsWeekend
+    type: integer
+  - name: TimeOfDay
+    type: string
+  - name: IsDiscountWeekend
+    type: integer
+
+index_columns:
+  - name: SalesTimestamp
+    type: datetime
+  - name: Discounted
+    type: boolean

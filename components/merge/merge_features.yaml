@@ -1,0 +1,32 @@
+$schema: https://azuremlschemas.azureedge.net/latest/commandComponent.schema.json
+name: merge_features
+display_name: Merge Features Component
+description: Merges product, store, and timestamp features into one dataset.
+type: command
+
+inputs:
+  product_features:
+    type: mltable
+    description: Product-level feature table.
+  store_features:
+    type: mltable
+    description: Store-level feature table.
+  timestamp_features:
+    type: mltable
+    description: Timestamp-level feature table.
+
+outputs:
+  merged_features:
+    type: mltable
+    description: Final merged features table.
+
+environment: azureml:feature-eng-env@latest
+code: ../../scripts
+command: >-
+  python -m merge.merge_features
+  --product_features ${{inputs.product_features}}
+  --store_features ${{inputs.store_features}}
+  --timestamp_features ${{inputs.timestamp_features}}
+  --output_path ${{outputs.merged_features}}
+
+

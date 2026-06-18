@@ -1,0 +1,35 @@
+$schema: https://azuremlschemas.azureedge.net/latest/commandComponent.schema.json
+type: command
+
+name: preprocess_calendar
+display_name: Preprocess Calendar Data (CSV --> Parquet)
+experiment_name: preprocess_calendar_experiment
+description: Cleans and preprocesses calendar data into standardized Parquet MLTable format.
+
+inputs:
+  raw_data:
+    type: mltable
+    description: Raw calendar data (CSV format)
+
+outputs:
+  processed_data:
+    type: uri_folder
+    description: Processed calendar data (Parquet format)
+
+environment: azureml:merge-env@latest
+code: ../../scripts/preprocessing
+command: >-
+  python preprocess_calendar.py
+  --raw_data ${{inputs.raw_data}}
+  --processed_data ${{outputs.processed_data}}
+
+limits:
+  timeout: 1200
+
+resources:
+  instance_count: 1
+  shm_size: 2g
+
+tags:
+  stage: preprocessing
+  purpose: preprocess_calendar_data

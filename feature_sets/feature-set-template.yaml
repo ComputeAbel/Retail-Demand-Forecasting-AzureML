@@ -1,0 +1,41 @@
+$schema: http://azureml/sdk-2-0/FeatureSetSpec.json
+
+name: <feature-set-name>
+version: 1
+
+description: <brief description of what this feature set does>
+
+source:
+  type: mltable
+  path: azureml:<registered-data-asset>@latest
+  timestamp_column:
+    name: <timestamp-column-name>
+
+feature_transformation:
+  transformation_code:
+    path: ../transformation_code
+    transformer_class: <module-name>.<class-name>
+
+features:
+  - name: <feature1>
+    type: <type>
+  - name: <feature2>
+    type: <type>
+
+index_columns:
+  - name: <entity-id-column>
+    type: string
+  - name: <timestamp-column-name>
+    type: timestamp
+
+# Optional: only if you use time windows
+source_lookback:
+  days: 7
+  hours: 0
+  minutes: 0
+
+# Optional: controls join window if needed
+temporal_join_lookback:
+  days: 1
+  hours: 0
+  minutes: 0
